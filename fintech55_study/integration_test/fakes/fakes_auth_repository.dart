@@ -5,30 +5,37 @@ import 'package:fintech55_study/features/auth/domain/auth_repository.dart';
 import 'package:fintech55_study/features/auth/domain/auth_state.dart';
 
 class FakesAuthRepository implements AuthRepository {
-  FakesAuthRepository() {
-    _controller.add(AuthState.signedOut);
-  }
+  FakesAuthRepository({AuthState initial = AuthState.signedOut})
+    : _state = initial;
 
   final _controller = StreamController<AuthState>.broadcast();
   AuthState _state = AuthState.signedOut;
 
   @override
-  Stream<AuthState> authStateChanges() => _controller.stream;
+  Stream<AuthState> authStateChanges() async* {
+    yield _state;
+    yield* _controller.stream;
+  }
+
+  void _emit(AuthState s) {
+    _state = s;
+    _controller.add(s);
+  }
 
   @override
   Future<Result<void>> singInWithEmailAndPassword({
     required String email,
     required String password,
   }) async {
-    _state = AuthState.signedIn('fake-uid');
-    _controller.add(_state);
+    _emit(AuthState.signedIn('fake-uid'));
+
     return Result.ok(null);
   }
 
   @override
   Future<Result<void>> singOut() async {
-    _state = AuthState.signedOut;
-    _controller.add(_state);
+    _emit(AuthState.signedOut);
+
     return Result.ok(null);
   }
 

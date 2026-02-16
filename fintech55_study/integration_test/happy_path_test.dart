@@ -13,6 +13,20 @@ import 'package:provider/single_child_widget.dart';
 import 'fakes/fake_transactions_repository.dart';
 import 'fakes/fakes_auth_repository.dart';
 
+Future<void> pumpUntilFound(
+  WidgetTester tester,
+  Finder finder, {
+  Duration timeout = const Duration(seconds: 10),
+  Duration step = const Duration(milliseconds: 50),
+}) async {
+  final end = DateTime.now().add(timeout);
+  while (DateTime.now().isBefore(end)) {
+    await tester.pump(step);
+    if (finder.evaluate().isNotEmpty) return;
+  }
+  throw TestFailure('Timeout esperando por: $finder');
+}
+
 // Se você usa Analytics/Perf no router/repo real, aqui você pode
 // ou não registrá-los (desde que não estejam sendo exigidos).
 void main() {
@@ -43,20 +57,20 @@ void main() {
     ];
 
     await tester.pumpWidget(buildApp(providers: providers));
-    await tester.pumpAndSettle();
+    await pumpUntilFound(tester, find.byKey(const Key('login_email')));
 
     // Login
     await tester.enterText(find.byKey(const Key('login_email')), 'a@a.com');
     await tester.enterText(find.byKey(const Key('login_password')), '123');
     await tester.tap(find.byKey(const Key('login_submit')));
-    await tester.pumpAndSettle();
+    await pumpUntilFound(tester, find.text('Dashboard'));
 
     // Agora deve estar no dashboard
     expect(find.text('Dashboard'), findsOneWidget);
 
     // Navegar para transações (adicione um botão no Dashboard para isso)
     await tester.tap(find.byKey(const Key('go_transactions')));
-    await tester.pumpAndSettle();
+    await pumpUntilFound(tester, find.text('Transações'));
 
     expect(find.text('Transações'), findsOneWidget);
 
