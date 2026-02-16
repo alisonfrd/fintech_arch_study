@@ -30,6 +30,7 @@ class DashboardPage extends StatelessWidget {
         children: [
           const Center(child: Text('Fintech Study - Guideline Mode')),
           FilledButton(
+            key: const Key('go_transactions'),
             onPressed: () => context.go('/transactions'),
             child: Text('Ir para transações'),
           ),
