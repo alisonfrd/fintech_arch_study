@@ -75,4 +75,21 @@ class InstrumentedTransactionRepository implements TransactionsRepository {
 
     return r;
   }
+
+  @override
+  Future<Result<int>> fetchBalanceCents() async {
+    return _perf.trace('tx_balance_fetch', () async {
+      final r = await _inner.fetchBalanceCents();
+      if (r is Err<int>) {
+        FirebaseCrashlytics.instance.recordError(
+          r.error,
+          StackTrace.current,
+          reason: 'txt_fetch_balance_failed',
+        );
+      } else {
+        await _analyticsService.logEvent('tx_balance_fetch');
+      }
+      return r;
+    });
+  }
 }

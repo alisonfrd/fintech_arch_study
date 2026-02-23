@@ -8,6 +8,7 @@ import '../../../core/result/result.dart';
 
 class TransactionsViewModel extends ChangeNotifier {
   TransactionsViewModel({required TransactionsRepository repo}) : _repo = repo {
+    loadBalance = Command0<void>(_loadBalance);
     loadFirstPage = Command0<void>(_loadFirst);
     loadMore = Command0<void>(_loadMore);
     create = Command1<CreateTxParams, void>(_create);
@@ -17,13 +18,27 @@ class TransactionsViewModel extends ChangeNotifier {
 
   final int _pageSize = 20;
 
+  int balanceCents = 0;
   List<TransactionModel> items = [];
   TransactionsCursor? _cursor;
   bool hasMore = true;
 
+  late final Command0<void> loadBalance;
   late final Command0<void> loadFirstPage;
   late final Command0<void> loadMore;
   late final Command1<CreateTxParams, void> create;
+
+  Future<Result<void>> _loadBalance() async {
+    final r = await _repo.fetchBalanceCents();
+    return r.fold(
+      onOk: (b) {
+        balanceCents = b;
+        notifyListeners();
+        return Result.ok(null);
+      },
+      onError: (e) => Result.err(e),
+    );
+  }
 
   Future<Result<void>> _loadFirst() async {
     final r = await _repo.fetchPage(limit: _pageSize);

@@ -3,6 +3,8 @@ import 'package:fintech55_study/features/transactions/data/transaction_model.dar
 import 'package:fintech55_study/features/transactions/data/transactions_pagination.dart';
 
 abstract class TransactionsRepository {
+  Future<Result<int>> fetchBalanceCents();
+
   Future<Result<TransactionsPagination>> fetchPage({
     required int limit,
     TransactionsCursor? cursor,

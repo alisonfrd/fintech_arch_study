@@ -16,7 +16,9 @@ class _TransactionPageState extends State<TransactionPage> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<TransactionsViewModel>().loadFirstPage.execute();
+      final vm = context.read<TransactionsViewModel>();
+      vm.loadFirstPage.execute();
+      vm.loadBalance.execute();
     });
   }
 
@@ -24,7 +26,21 @@ class _TransactionPageState extends State<TransactionPage> {
   Widget build(BuildContext context) {
     final vm = context.watch<TransactionsViewModel>();
     return Scaffold(
-      appBar: AppBar(title: const Text('Transações')),
+      appBar: AppBar(
+        title: const Text('Transações'),
+        bottom: PreferredSize(
+          preferredSize: Size.fromHeight(58),
+          child: Padding(
+            padding: const EdgeInsets.only(left: 16.0, right: 16, bottom: 8),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                'Saldo : R\$ ${(vm.balanceCents / 100).toStringAsFixed(2)}',
+              ),
+            ),
+          ),
+        ),
+      ),
       floatingActionButton: FloatingActionButton(
         key: const Key('tx_fab'),
         onPressed: () => showModalBottomSheet(

@@ -15,14 +15,17 @@ class FirestoreTransactionsRepository implements TransactionsRepository {
   final FirebaseFirestore _firestore;
   final FirebaseAuth _auth;
 
-  CollectionReference<Map<String, dynamic>> _txCol() {
+  String get _uid {
     final uid = _auth.currentUser?.uid;
-    if (uid == null) {
-      throw StateError('Not authenticated');
-    }
-
-    return _firestore.collection('users').doc(uid).collection('transactions');
+    if (uid == null) throw StateError('Not authenticated');
+    return uid;
   }
+
+  DocumentReference<Map<String, dynamic>> _userDoc() =>
+      _firestore.collection('users').doc(_uid);
+
+  CollectionReference<Map<String, dynamic>> _txCol() =>
+      _userDoc().collection('transactions');
 
   @override
   Future<Result<void>> create({
@@ -85,6 +88,20 @@ class FirestoreTransactionsRepository implements TransactionsRepository {
           nextCursor: next,
         ),
       );
+    } on FirebaseException catch (e) {
+      return Result.err(Exception('firestore/${e.code}'));
+    } catch (e) {
+      return Result.err(Exception('firestore/unknown'));
+    }
+  }
+
+  @override
+  Future<Result<int>> fetchBalanceCents() async {
+    try {
+      final snap = await _userDoc().get();
+      final data = snap.data();
+      final balance = (data?['balanceCents'] as num?)?.toInt() ?? 0;
+      return Result.ok(balance);
     } on FirebaseException catch (e) {
       return Result.err(Exception('firestore/${e.code}'));
     } catch (e) {

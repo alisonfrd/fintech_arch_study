@@ -36,7 +36,7 @@ class TransactionModel {
   static TransactionModel fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
     final data = doc.data()!;
 
-    final ts = data['createdAt'] as Timestamp?;
+    final ts = data['createdAtClient'] as Timestamp?;
 
     return TransactionModel(
       id: doc.id,
